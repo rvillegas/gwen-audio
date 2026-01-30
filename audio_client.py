@@ -15,6 +15,7 @@ import signal
 import argparse
 import threading
 import queue
+import time
 import numpy as np
 
 try:
@@ -139,8 +140,9 @@ def network_send_thread(sock: socket.socket):
                 # Convert to bytes
                 data = audio_data.astype(np.float32).tobytes()
 
-                # Send length prefix (4 bytes big-endian) + data
-                header = struct.pack('>I', len(data))
+                # Send header: length (4 bytes) + timestamp (8 bytes) + data
+                timestamp = time.time()
+                header = struct.pack('>I', len(data)) + struct.pack('>d', timestamp)
                 sock.sendall(header + data)
 
                 # Update stats
